@@ -1,0 +1,376 @@
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  "/authors":
+    get:
+      summary: List all authors (with optional search)
+      tags:
+        - Authors
+      parameters:
+        - name: query
+          in: query
+          description: Search term for filtering authors by name
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of authors retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    bio:
+                      type: string
+                  required:
+                    - id
+                    - name
+
+    post:
+      summary: Create an author
+      tags:
+        - Authors
+      parameters: []
+      responses:
+        "201":
+          description: author created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                bio:
+                  type: string
+              required:
+                - name
+
+  "/authors/{id}":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Show an author
+      tags:
+        - Authors
+      responses:
+        "200":
+          description: author found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  bio:
+                    type: string
+                required:
+                  - id
+                  - name
+        "404":
+          description: author not found
+    put:
+      summary: Update an author
+      tags:
+        - Authors
+      parameters: []
+      responses:
+        "200":
+          description: author updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                bio:
+                  type: string
+    delete:
+      summary: Delete an author
+      tags:
+        - Authors
+      responses:
+        "204":
+          description: author deleted
+
+  "/books":
+    get:
+      summary: List all books (with optional search)
+      tags:
+        - Books
+      parameters:
+        - name: query
+          in: query
+          description: Search term for filtering books by title or description
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: books listed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    title:
+                      type: string
+                    year_of_publication:
+                      type: integer
+                    description:
+                      type: string
+                    isbn_no:
+                      type: string
+                    author_id:
+                      type: integer
+    post:
+      summary: Create a book
+      tags:
+        - Books
+      parameters: []
+      responses:
+        "201":
+          description: book created
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                year_of_publication:
+                  type: integer
+                description:
+                  type: string
+                isbn_no:
+                  type: string
+                author_id:
+                  type: integer
+              required:
+                - title
+                - author_id
+                - year_of_publication
+                - isbn_no
+
+  "/books/{id}":
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Show a book
+      tags:
+        - Books
+      responses:
+        "200":
+          description: book found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  year_of_publication:
+                    type: integer
+                  description:
+                    type: string
+                  isbn_no:
+                    type: string
+                  author_id:
+                    type: integer
+                required:
+                  - id
+                  - title
+                  - author_id
+                  - year_of_publication
+                  - isbn_no
+        "404":
+          description: book not found
+    put:
+      summary: Update a book
+      tags:
+        - Books
+      parameters: []
+      responses:
+        "200":
+          description: book updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+    delete:
+      summary: Delete a book
+      tags:
+        - Books
+      responses:
+        "204":
+          description: book deleted
+  "/books/{book_id}/reviews":
+    post:
+      summary: Create a review for a book
+      tags:
+        - Reviews
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: book_id
+          in: path
+          description: ID of the book
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: review created
+        "401":
+          description: unauthorized
+        "422":
+          description: validation failed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                review:
+                  type: object
+                  properties:
+                    rating:
+                      type: integer
+                    comment:
+                      type: string
+                  required:
+                    - rating
+                    - comment
+              required:
+                - review
+  "/login":
+    post:
+      summary: Log in a user
+      tags:
+        - Authentication
+      parameters: []
+      responses:
+        "200":
+          description: login successful
+        "401":
+          description: invalid credentials
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - email
+                - password
+  "/logout":
+    delete:
+      summary: Log out a user
+      tags:
+        - Authentication
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: logout successful
+        "401":
+          description: unauthorized
+  "/signup":
+    post:
+      summary: Sign up a new user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    password:
+                      type: string
+                    password_confirmation:
+                      type: string
+                  required:
+                    - name
+                    - email
+                    - password
+                    - password_confirmation
+              required:
+                - user
+      responses:
+        "201":
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+        "422":
+          description: Validation error (e.g., email already taken, password mismatch)
+servers:
+  - url: http://{defaultHost}
+    variables:
+      defaultHost:
+        default: localhost:3000
